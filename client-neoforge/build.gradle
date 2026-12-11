@@ -1,0 +1,84 @@
+plugins {
+    id 'java-library'
+    id 'net.neoforged.moddev' version '2.0.149'
+}
+
+version = project.mod_version
+group = project.maven_group
+base { archivesName = 'modsync-neoforge' }
+
+java.toolchain.languageVersion = JavaLanguageVersion.of(25)
+
+// Shared client code (see ../client-common): the same sources are built by client-fabric
+sourceSets.main {
+    java.srcDir '../client-common/src/main/java'
+    java.srcDir '../client-common/src/client/java'
+    resources.srcDir '../client-common/src/main/resources'
+    resources.srcDir '../client-common/src/client/resources'
+}
+// Empty source set for the runClientJar test run (see below)
+sourceSets { jarRun }
+
+neoForge {
+    version = project.neo_version
+
+    runs {
+        client {
+            client()
+            // Test: ./gradlew runClient -Pjoin=localhost:25619 joins that server straight away
+            if (project.hasProperty('join')) {
+                programArguments.addAll('--quickPlayMultiplayer', project.property('join').toString())
+            }
+        }
+        // Test the built (obfuscated) jar instead of the sources, on any NeoForge version:
+        //   cp build/libs/modsync-neoforge-<ver>.jar run-jar/mods/
+        //   ./gradlew runClientJar -Pneo_version=26.1.2.130 -Pjoin=localhost:25617
+        clientJar {
+            client()
+            sourceSet = sourceSets.jarRun
+            loadedMods = []
+            gameDirectory = project.file('run-jar')
+            if (project.hasProperty('join')) {
+                programArguments.addAll('--quickPlayMultiplayer', project.property('join').toString())
+            }
+        }
+    }
+
+    mods {
+        modsync {
+            sourceSet(sourceSets.main)
+        }
+    }
+    addModdingDependenciesTo(sourceSets.jarRun)
+}
+
+// neoforge.mods.toml with the version and the accepted Minecraft/NeoForge versions filled in.
+// A separate upload for some versions: ./gradlew build -Pminecraft_range="[26.1,26.2.99]"
+def generateModMetadata = tasks.register('generateModMetadata', ProcessResources) {
+    def props = [
+            version          : project.version,
+            minecraft_range  : project.minecraft_range,
+            neo_version_range: project.neo_version_range,
+    ]
+    inputs.properties props
+    expand props
+    from 'src/main/templates'
+    into layout.buildDirectory.dir('generated/sources/modMetadata')
+}
+sourceSets.main.resources.srcDir generateModMetadata
+neoForge.ideSyncTask generateModMetadata
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.release = 25
+}
+
+jar {
+    from('../../LICENSE') {
+        rename { "${it}_${project.name}" }
+    }
+}
+
+// (release build steps - handshake secret - not published)
+
+// (release build steps - obfuscation - not published)

@@ -1,0 +1,197 @@
+##############################################################################
+#                                                                            #
+#                       ModSync Server Configuration                         #
+#                                                                            #
+##############################################################################
+#
+# Folders inside plugins/ModSync/ that work together with this file:
+#   required-mods/          jars every player must have (download links are found automatically)
+#   banned-mods/            jars that are not allowed (renamed / edited copies are caught too)
+#   banned-resourcepacks/   resource packs (.zip or folder) that are not allowed (edited copies too)
+#
+# After editing, run /modsync reload (or restart the server).
+
+# Do not change. If this is missing or lower than the plugin's version, ModSync saves this
+# file as config-old.yml and creates a fresh one.
+config-version: 4
+
+
+##############################################################################
+#                                 GENERAL                                    #
+##############################################################################
+
+# true  = players without ModSync are kicked.
+# false = players without ModSync can join (they are simply not checked).
+force-installed: true
+
+# Seconds to wait for a player's ModSync to answer before treating it as not installed.
+kick-delay: 5
+
+# true = Bedrock players (Geyser / Floodgate) skip all ModSync checks.
+skip-verification-for-bedrock-players: false
+
+# true  = do NOT write "player connected / failed to authorize" lines to logs/modsync.log.
+# false = log every successful and failed connection.
+filter-join-leave-messages: true
+
+
+##############################################################################
+#                       PROTECTION WHILE BEING VERIFIED                      #
+##############################################################################
+# Applied from the moment a player joins until ModSync has verified them.
+# Everything is restored afterwards (also if the server stops in the meantime).
+
+verification-protection:
+  # Player can't move, interact, use their inventory, chat or use commands.
+  freeze-player: true
+  blindness-effect: true
+  # Inventory is hidden during verification and given back afterwards.
+  clear-inventory-temporarily: true
+
+  # Keep players somewhere safe (e.g. inside the void, far from others) while being verified.
+  teleport:
+    enabled: true
+    world: "world"
+    x: 0.0
+    y: -80
+    z: 0.0
+    yaw: 0
+    pitch: 0
+    # true = teleport back to where they were once verified.
+    restore-location: true
+
+
+##############################################################################
+#                                 AUTO-AUTH                                  #
+##############################################################################
+# For offline-mode (cracked) servers: the first device that joins with a username
+# owns it. Anyone else using that username from another device is kicked.
+# Commands: /modsync authreset <name>      - forget a username's device (e.g. new PC)
+#           /modsync bypassauth <name>     - let that device join under any username
+#           /modsync unbypassauth <name>   - undo bypassauth
+
+auto-auth: true
+
+
+##############################################################################
+#                               REQUIRED MODS                                #
+##############################################################################
+# Put the exact jar of every mod players must have into required-mods/.
+# Fabric and NeoForge players: add the Fabric jar AND the NeoForge jar of each mod (any file
+# names). Each player is checked against the jar for their loader. If a mod has no jar for a
+# player's loader, that player only needs a mod with the same id (no exact-file check) and is
+# sent to the mod's page to pick the right version.
+# Players missing one get a setup screen with a download link per mod:
+#   - Mods on Modrinth are found automatically from the jar (exact version page).
+#   - Mods that are NOT on Modrinth (e.g. CurseForge only) need a link below.
+# The player's game only installs a download if it is identical to your jar,
+# so link the page of that exact file. ModSync never sends mod files itself.
+# Allowed links: https://modrinth.com/... and https://www.curseforge.com/minecraft/...
+# Key = the mod's id (both loaders) or the jar's file name (that jar only).
+# A link here overrides the Modrinth lookup.
+
+required-mod-links:
+  # jei: "https://www.curseforge.com/minecraft/mc-mods/jei/files/1234567"
+
+
+##############################################################################
+#                                BANNED MODS                                 #
+##############################################################################
+# Put the jars of mods you don't allow into banned-mods/. A banned jar applies to Fabric and
+# NeoForge players alike (same mod id, or similar code). Players who have them get
+# a screen that disables them automatically. Renamed, re-versioned or slightly
+# edited copies are caught by comparing the code inside the jar (see below).
+
+
+##############################################################################
+#                              RESOURCE PACKS                                #
+##############################################################################
+
+# Kick players whose active resource packs make common blocks (stone, deepslate,
+# dirt, netherrack, ...) see-through, which is how x-ray packs work. Detected by what
+# the pack does, so renaming or editing the pack doesn't help.
+# false = don't kick, only log it to suspicious-threads.txt and notify moderators.
+block-xraypacks: true
+
+# Extra blocks to check for x-ray, e.g. stone from mods. Block ids, like in /setblock.
+xray-extra-blocks:
+  # - "create:limestone"
+
+# Ban packs by CONTENT: put the pack (.zip or folder) into banned-resourcepacks/.
+# A player's pack counts as that pack if most of its files are identical
+# (see integrity-check.banned-pack-min-similarity), even if renamed, edited or merged.
+
+# Ban packs by NAME (exact file name, e.g. "xray-pack.zip"). Easy to bypass by
+# renaming; prefer the banned-resourcepacks/ folder above.
+banned-resourcepacks:
+  # - "xray-pack.zip"
+
+# Packs that must be active (exact file name).
+required-resourcepacks:
+  # - "server-pack.zip"
+
+
+##############################################################################
+#                           SIMILARITY THRESHOLDS                            #
+##############################################################################
+# How mods and packs on the player's side are compared with your folders (0-100 %).
+
+integrity-check:
+  # A player's copy of a required mod must be at least this similar to the jar in
+  # required-mods/. 100 = must be the exact same file.
+  required-mod-min-similarity: 100
+
+  # A player's mod that is at least this similar to a jar in banned-mods/ counts as banned.
+  banned-mod-max-similarity: 85
+
+  # A player's pack that contains at least this share of a banned pack's files
+  # (from banned-resourcepacks/) counts as that banned pack.
+  banned-pack-min-similarity: 85
+
+
+##############################################################################
+#                            GHOST CLIENT SCANNER                            #
+##############################################################################
+# The player's game checks HOW the code running in it was loaded (at startup and
+# while playing).
+#   Kicked - strong signs of a ghost client:
+#     - code with no file behind it, loaded straight from memory (decrypted cheat payloads)
+#     - a jar in the mods folder that is also a Java agent
+#     - runtime injection (JVM attach listener) or an attached debugger
+#   Flagged - added to threads.yml and shown to moderators (could be a normal mod):
+#     - code from a jar ModSync did not expect
+#     - a -javaagent on the launch command (some launchers use these)
+# Moderators get a chat message with a [Click to review] button and can Block or
+# Ignore each entry right there (/modsync review), or edit plugins/ModSync/threads.yml
+# and run /modsync reload. Players online with code that is now blocked are kicked.
+# The kick message never says which check fired; the console and logs/modsync.log do.
+# Tip: drop a ghost client's jar into banned-mods/ and renamed copies are caught too.
+
+# true = the strong signs above are only logged instead of kicked.
+allow-3rd-party-injection: false
+
+
+##############################################################################
+#                        MODERATOR FILE DOWNLOADS                            #
+##############################################################################
+# /modsync modlist / packlist (click an entry) and /modsync screenshot store the
+# player's file in plugins/ModSync/players/. Screenshots over 10 MB are refused as
+# suspicious.
+
+# Files bigger than this (MB) need an extra "confirm" click by the moderator.
+download-size-threshold-mb: 10
+
+# true = the moderator also gets a copy in their own game folder (ModSyncDownloads/).
+allow-mod-pack-local-download: true
+allow-screenshot-local-download: true
+
+
+##############################################################################
+#                                 MESSAGES                                   #
+##############################################################################
+# Color codes use §. Use \n for a new line. %s is replaced by the pack name.
+
+messages:
+  not-installed: "§cYou must install/update ModSync to join this server!\\n§eDownload it here: https://modrinth.com/plugin/mod-sync"
+  banned-pack: "§cYou have a banned resource pack installed: %s"
+  missing-pack: "§cYou are missing a required resource pack: %s"

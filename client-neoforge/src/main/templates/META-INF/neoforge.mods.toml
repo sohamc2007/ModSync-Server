@@ -1,0 +1,30 @@
+modLoader="javafml"
+loaderVersion="[1,)"
+license="All Rights Reserved"
+issueTrackerURL="https://github.com/dark-yoddha/ModSync-Client/issues"
+
+[[mods]]
+modId="modsync"
+version="${version}"
+displayName="ModSync"
+authors="Dark_Yoddha"
+displayURL="https://modrinth.com/plugin/mod-sync"
+iconFile="assets/modsync/icon.png"
+description='''A client-side mod that synchronizes with servers to verify installed mods and resource packs, ensuring compliance with server requirements and preventing banned content.'''
+
+[[mixins]]
+config="modsync.mixins.json"
+
+[[dependencies.modsync]]
+modId="neoforge"
+type="required"
+versionRange="${neo_version_range}"
+ordering="NONE"
+side="CLIENT"
+
+[[dependencies.modsync]]
+modId="minecraft"
+type="required"
+versionRange="${minecraft_range}"
+ordering="NONE"
+side="CLIENT"

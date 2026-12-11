@@ -1,0 +1,72 @@
+name: ModSync
+version: '4.1'
+main: com.ModSync.Main
+api-version: '26.1'
+authors: [ Dark_Yoddha ]
+commands:
+  modsync:
+    description: ModSync moderation and admin commands.
+    usage: /modsync
+    # Shown (and tab completed) for anyone with at least one ModSync command
+    permission: modsync.command.modlist;modsync.command.packlist;modsync.command.screenshot;modsync.command.review;modsync.command.ignore;modsync.command.monitor;modsync.command.reload;modsync.command.authreset;modsync.command.bypassauth;modsync.command.unbypassauth
+    permission-message: Unknown command. Type "/help" for help.
+permissions:
+  # Groups
+  modsync.admin:
+    description: All ModSync commands, plus update notifications on join.
+    default: op
+    children:
+      modsync.moderator: true
+      modsync.command.reload: true
+      modsync.command.authreset: true
+      modsync.command.bypassauth: true
+      modsync.command.unbypassauth: true
+  modsync.moderator:
+    description: Moderator ModSync commands (ignore, modlist, monitor, packlist, screenshot, review).
+    default: op
+    children:
+      modsync.command.ignore: true
+      modsync.command.modlist: true
+      modsync.command.monitor: true
+      modsync.command.packlist: true
+      modsync.command.screenshot: true
+      modsync.command.review: true
+
+  # Moderator commands
+  modsync.command.ignore:
+    description: /modsync ignore - let a player skip ModSync verification.
+    default: op
+  modsync.command.modlist:
+    description: /modsync modlist - view a player's mods and download a copy of one.
+    default: op
+  modsync.command.monitor:
+    description: /modsync monitor - verify a previously ignored player again.
+    default: op
+  modsync.command.packlist:
+    description: /modsync packlist - view a player's resource packs and download a copy of one.
+    default: op
+  modsync.command.screenshot:
+    description: /modsync screenshot - take a screenshot of a player's game.
+    default: op
+  modsync.command.review:
+    description: /modsync review - review suspicious code (threads.yml) with Block / Ignore buttons.
+    default: op
+
+  # Admin commands
+  modsync.command.reload:
+    description: /modsync reload - reload config.yml and the mod folders.
+    default: op
+  modsync.command.authreset:
+    description: /modsync authreset - remove a username's auto-auth device link.
+    default: op
+  modsync.command.bypassauth:
+    description: /modsync bypassauth - let a device join under any username.
+    default: op
+  modsync.command.unbypassauth:
+    description: /modsync unbypassauth - revoke a device's auth bypass.
+    default: op
+
+  # Notifications
+  modsync.callout.suspiciousthread:
+    description: Get a chat message (with a review button) when a player joins with suspicious code.
+    default: op

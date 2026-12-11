@@ -1,0 +1,35 @@
+{
+	"schemaVersion": 1,
+	"id": "modsync",
+	"version": "${version}",
+	"name": "ModSync",
+	"description": "A client-side mod that synchronizes with servers to verify installed mods and resource packs, ensuring compliance with server requirements and preventing banned content.",
+	"authors": [
+		"Dark_Yoddha"
+	],
+	"contact": {
+		"homepage": "https://modrinth.com/plugin/mod-sync",
+		"sources": "https://github.com/dark-yoddha/ModSync-Client",
+		"issues": "https://github.com/dark-yoddha/ModSync-Client/issues"
+	},
+	"license": "All Rights Reserved",
+	"icon": "assets/modsync/icon.png",
+	"environment": "*",
+	"mixins": [
+		"modsync.mixins.json"
+	],
+	"entrypoints": {
+		"client": [
+			"com.darkyoddha.modsync.fabric.FabricClient"
+		],
+		"main": [
+			"com.darkyoddha.modsync.Mod"
+		]
+	},
+	"depends": {
+		"fabricloader": ">=0.19.3",
+		"minecraft": "${minecraft_range}",
+		"java": ">=25",
+		"fabric-api": "*"
+	}
+}
