@@ -66,6 +66,18 @@ client-neoforge/  NeoForge entry point
 server-paper/     server plugin (Spigot, Paper and Paper forks)
 ```
 
+## Use of AI
+
+ModSync was written and maintained entirely by me up to version 3.1.
+
+Since version 4.0 I have used Claude to keep up with demand for compatibility updates for new Minecraft versions (it is listed
+as a co-author on those commits).
+
+How I use it: Claude does not decide what ModSync does. I tell it **what** I want, **why**, and
+often **how**: which features to add, how they should behave, what the security rules are and what
+gets released. I then review and test the result on servers and clients before anything is
+published. Every design decision, release and version is mine.
+
 ## License
 
 **All Rights Reserved** (see [LICENSE](LICENSE)). This source is published so people can check
